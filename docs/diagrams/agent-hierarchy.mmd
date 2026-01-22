@@ -1,0 +1,13 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#4F46E5', 'primaryTextColor': '#fff', 'primaryBorderColor': '#3730A3', 'lineColor': '#6366F1', 'secondaryColor': '#E0E7FF', 'tertiaryColor': '#F1F5F9'}}}%%
+flowchart TB
+    Base[BaseAgent<br/>Abstract Class]
+
+    Base --> SA[SystemAnalysisAgent<br/>10 sections]
+    Base --> PRD[PrdAgent<br/>12 sections]
+    Base --> TDD[TddAgent<br/>13 sections]
+    Base --> VER[VerificationAgent<br/>Quality Check]
+
+    SA --> OUT[Generated Documents]
+    PRD --> OUT
+    TDD --> OUT
+    VER --> QS[Quality Score]

@@ -1,0 +1,27 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#4F46E5', 'primaryTextColor': '#fff', 'primaryBorderColor': '#3730A3', 'lineColor': '#6366F1', 'secondaryColor': '#E0E7FF', 'tertiaryColor': '#F1F5F9'}}}%%
+flowchart TB
+    subgraph Frontend["Frontend (Vercel)"]
+        UI[Next.js 15 + React 19]
+        API[API Routes]
+        Hook[useJobOrchestration]
+    end
+
+    subgraph Supabase["Supabase Cloud"]
+        EF[Edge Function<br/>generate-document]
+        DB[(PostgreSQL)]
+        RT[Realtime<br/>WebSocket]
+    end
+
+    subgraph AI["AI Services"]
+        Claude[Anthropic Claude<br/>Generation]
+        Groq[Groq Llama<br/>Extraction]
+    end
+
+    UI --> Hook
+    Hook --> API
+    API --> EF
+    EF --> DB
+    EF --> Claude
+    EF --> Groq
+    DB --> RT
+    RT --> UI

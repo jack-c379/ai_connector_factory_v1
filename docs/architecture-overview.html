@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Document Generator - Architecture Overview</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --black: #000000;
+            --gray-900: #111111;
+            --gray-800: #222222;
+            --gray-700: #333333;
+            --gray-600: #555555;
+            --gray-500: #777777;
+            --gray-400: #999999;
+            --gray-300: #bbbbbb;
+            --gray-200: #dddddd;
+            --gray-100: #f0f0f0;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--white);
+            color: var(--gray-900);
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 2px solid var(--black);
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--black);
+            color: var(--white);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        h1 {
+            font-size: 2.75rem;
+            font-weight: 800;
+            color: var(--black);
+            margin-bottom: 12px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+            max-width: 600px;
+            margin: 0 auto 24px;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            background: var(--white);
+            border: 1.5px solid var(--black);
+            color: var(--black);
+        }
+
+        /* Sections */
+        section {
+            padding: 64px 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--black);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h2 .icon {
+            width: 36px;
+            height: 36px;
+            background: var(--black);
+            color: var(--white);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 40px 0 16px;
+            color: var(--black);
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--black);
+        }
+
+        p {
+            color: var(--gray-700);
+            margin-bottom: 16px;
+        }
+
+        strong {
+            color: var(--black);
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 28px;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1.5px solid var(--gray-300);
+            border-radius: 8px;
+            padding: 24px;
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: var(--black);
+            box-shadow: 4px 4px 0 var(--black);
+            transform: translate(-2px, -2px);
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 16px;
+            background: var(--gray-100);
+            border: 1px solid var(--gray-300);
+        }
+
+        .card p {
+            font-size: 0.9375rem;
+            margin-bottom: 0;
+            color: var(--gray-600);
+        }
+
+        /* Mermaid Diagrams */
+        .mermaid-container {
+            background: var(--gray-100);
+            border: 1.5px solid var(--gray-300);
+            border-radius: 8px;
+            padding: 32px;
+            margin: 28px 0;
+            overflow-x: auto;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 24px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border: 1.5px solid var(--gray-300);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 14px 18px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        th {
+            background: var(--gray-100);
+            font-weight: 600;
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--gray-700);
+        }
+
+        td {
+            font-size: 0.9375rem;
+            color: var(--gray-700);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--gray-100);
+        }
+
+        /* Code blocks */
+        .code-block {
+            background: var(--gray-900);
+            color: var(--gray-100);
+            border-radius: 8px;
+            padding: 24px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+            font-size: 0.8125rem;
+        }
+
+        pre code {
+            display: block;
+            line-height: 1.9;
+        }
+
+        .code-comment { color: var(--gray-500); }
+
+        td code {
+            background: var(--gray-100);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8125rem;
+            color: var(--gray-800);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin: 28px 0;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1.5px solid var(--black);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--black);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        /* Highlight boxes */
+        .highlight-box {
+            background: var(--gray-100);
+            border-left: 4px solid var(--black);
+            border-radius: 0 8px 8px 0;
+            padding: 20px 24px;
+            margin: 24px 0;
+        }
+
+        .highlight-box h4 {
+            color: var(--black);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .highlight-box p {
+            margin-bottom: 0;
+        }
+
+        /* Lists */
+        ul {
+            list-style: none;
+            margin: 16px 0;
+        }
+
+        li {
+            padding: 6px 0;
+            padding-left: 24px;
+            position: relative;
+            color: var(--gray-700);
+        }
+
+        li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--black);
+            font-weight: bold;
+        }
+
+        /* DB Schema */
+        .db-schema {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin: 28px 0;
+        }
+
+        .db-table {
+            background: var(--white);
+            border: 1.5px solid var(--gray-300);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .db-table-header {
+            background: var(--gray-900);
+            color: var(--white);
+            padding: 12px 16px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .db-table-header.new {
+            background: var(--black);
+        }
+
+        .db-table-header.new::after {
+            content: ' (NEW)';
+            font-size: 0.625rem;
+            background: var(--white);
+            color: var(--black);
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .db-table-body {
+            padding: 12px 16px;
+        }
+
+        .db-field {
+            padding: 5px 0;
+            font-size: 0.8125rem;
+            color: var(--gray-700);
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed var(--gray-200);
+        }
+
+        .db-field:last-child {
+            border-bottom: none;
+        }
+
+        .db-field-type {
+            color: var(--gray-500);
+            font-family: monospace;
+            font-size: 0.75rem;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+            margin: 32px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 8px;
+            bottom: 8px;
+            width: 2px;
+            background: var(--gray-300);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 28px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -40px;
+            width: 24px;
+            height: 24px;
+            background: var(--white);
+            border: 2px solid var(--gray-400);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .timeline-dot.completed {
+            background: var(--black);
+            border-color: var(--black);
+            color: var(--white);
+        }
+
+        .timeline-content {
+            background: var(--white);
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .timeline-phase {
+            font-size: 0.6875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--gray-500);
+            margin-bottom: 6px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--gray-100);
+            border-top: 2px solid var(--black);
+            padding: 32px 0;
+            text-align: center;
+        }
+
+        footer p {
+            color: var(--gray-600);
+            font-size: 0.8125rem;
+            margin-bottom: 4px;
+        }
+
+        /* Print styles */
+        @media print {
+            body { background: white; }
+            .card:hover { transform: none; box-shadow: none; }
+            section { page-break-inside: avoid; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            section { padding: 40px 0; }
+            header { padding: 40px 0; }
+            .container { padding: 0 20px; }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            themeVariables: {
+                primaryColor: '#f0f0f0',
+                primaryTextColor: '#000000',
+                primaryBorderColor: '#000000',
+                lineColor: '#333333',
+                secondaryColor: '#ffffff',
+                tertiaryColor: '#f5f5f5',
+                fontFamily: 'Inter, sans-serif'
+            }
+        });
+    </script>
+
+    <header>
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">📄</div>
+            </div>
+            <h1>URL Document Generator</h1>
+            <p class="subtitle">
+                AI-powered system that transforms API documentation URLs into comprehensive technical documents for the DTS Platform
+            </p>
+            <div class="badge-row">
+                <span class="badge">Next.js 14</span>
+                <span class="badge">Supabase</span>
+                <span class="badge">Claude AI</span>
+                <span class="badge">Vercel</span>
+                <span class="badge">PostgreSQL</span>
+            </div>
+        </div>
+    </header>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">🎯</span> Project Overview</h2>
+            <p>
+                The URL Document Generator automatically analyzes API documentation from any URL and generates three types of comprehensive technical documents for connector development.
+            </p>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <h4>System Analysis Document</h4>
+                    <p>Technical deep-dive: authentication, API architecture, data types, pagination, error handling, sync strategies.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📋</div>
+                    <h4>Product Requirements (PRD)</h4>
+                    <p>Business-focused: user stories, functional requirements, success metrics, timelines, risk assessment.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔧</div>
+                    <h4>Technical Design (TDD)</h4>
+                    <p>Implementation guide: Java code examples, data mappings, rate limiting, batching strategies.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">28</div>
+                    <div class="stat-label">Document Sections</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">AI Agents</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Generation Chunks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">~60s</div>
+                    <div class="stat-label">Per Chunk</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">🏗️</span> System Architecture</h2>
+            <p>
+                The system follows a serverless architecture with clear separation between frontend, backend processing, and data storage.
+            </p>
+
+            <h3>High-Level Architecture</h3>
+            <div class="mermaid-container">
+                <div class="mermaid">
+flowchart LR
+    subgraph Client
+        A[Next.js Frontend]
+    end
+
+    subgraph Supabase
+        B[Edge Function]
+        C[(PostgreSQL)]
+        D[Realtime]
+    end
+
+    subgraph AI Services
+        E[Claude API]
+        F[Groq API]
+    end
+
+    subgraph External
+        G[Firecrawl]
+        H[Target URL]
+    end
+
+    A -->|Create Job| B
+    A <-->|Subscribe| D
+    B <-->|Read/Write| C
+    C -->|Changes| D
+    B -->|Generate| E
+    B -->|Extract| F
+    B -->|Scrape| G
+    G -->|Fetch| H
+                </div>
+            </div>
+
+            <h3>Component Details</h3>
+            <div class="mermaid-container">
+                <div class="mermaid">
+flowchart TB
+    subgraph Frontend ["Frontend (Vercel)"]
+        FE1[React UI]
+        FE2[Progress Tracker]
+        FE3[Document Viewer]
+    end
+
+    subgraph Edge ["Edge Function (Deno)"]
+        EF1[Orchestrator]
+        EF2[System Analysis Agent]
+        EF3[PRD Agent]
+        EF4[TDD Agent]
+        EF5[Verification Agent]
+    end
+
+    subgraph Services
+        S1[ChunkService]
+        S2[CheckpointService]
+        S3[ContextService]
+        S4[ProgressService]
+        S5[LLMService]
+    end
+
+    subgraph Database ["PostgreSQL"]
+        DB1[jobs]
+        DB2[job_progress]
+        DB3[generation_chunks]
+        DB4[job_checkpoints]
+    end
+
+    FE1 --> EF1
+    EF1 --> EF2 & EF3 & EF4
+    EF2 & EF3 & EF4 --> EF5
+    EF1 --> S1 & S2 & S3 & S4
+    S1 & S2 & S4 --> DB1 & DB2 & DB3 & DB4
+    EF2 & EF3 & EF4 --> S5
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">⚙️</span> Chunked Generation Architecture</h2>
+
+            <div class="highlight-box">
+                <h4>Key Innovation</h4>
+                <p>
+                    The system uses <strong>chunked generation</strong> to handle large documents reliably. Instead of generating all 28 sections sequentially (causing timeouts), we break work into 12 smaller chunks with rolling context and checkpoint support.
+                </p>
+            </div>
+
+            <h3>Problem vs Solution</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Issue</th>
+                            <th>Old Approach</th>
+                            <th>New Approach</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Timeout Risk</strong></td>
+                            <td>280-600s sequential processing</td>
+                            <td>~60s per chunk, 12 chunks total</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Context Overflow</strong></td>
+                            <td>Unbounded context growth</td>
+                            <td>Rolling window (~10K tokens)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Failure Recovery</strong></td>
+                            <td>Restart from beginning</td>
+                            <td>Resume from last checkpoint</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Progress Visibility</strong></td>
+                            <td>All-or-nothing completion</td>
+                            <td>Real-time chunk progress</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Quality Control</strong></td>
+                            <td>End-of-process validation</td>
+                            <td>Inline validation per chunk</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Chunk Processing Flow</h3>
+            <div class="mermaid-container">
+                <div class="mermaid">
+flowchart TD
+    A[Start Job] --> B[Initialize Chunks]
+    B --> C[Load/Create Checkpoint]
+
+    C --> D{More Chunks?}
+    D -->|Yes| E[Load Rolling Context]
+    E --> F[Generate Chunk Sections]
+    F --> G[Validate Chunk]
+
+    G --> H{Score >= 80?}
+    H -->|No| I{Retry < 3?}
+    I -->|Yes| J[Retry with Feedback]
+    J --> G
+    I -->|No| K[Mark Failed]
+
+    H -->|Yes| L[Save to Database]
+    K --> L
+    L --> M[Update Checkpoint]
+    M --> N[Roll Context Window]
+    N --> D
+
+    D -->|No| O[Run Verification]
+    O --> P[Complete Job]
+                </div>
+            </div>
+
+            <h3>Chunk Distribution by Agent</h3>
+            <div class="mermaid-container">
+                <div class="mermaid">
+pie showData
+    title Sections per Agent (28 Total)
+    "System Analysis" : 10
+    "PRD" : 10
+    "TDD" : 8
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Agent</th>
+                            <th>Chunks</th>
+                            <th>Sections/Chunk</th>
+                            <th>Total Sections</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>System Analysis</strong></td>
+                            <td>4</td>
+                            <td>2-3</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PRD</strong></td>
+                            <td>4</td>
+                            <td>2-3</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TDD</strong></td>
+                            <td>4</td>
+                            <td>2</td>
+                            <td>8</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total</strong></td>
+                            <td><strong>12</strong></td>
+                            <td>—</td>
+                            <td><strong>28</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Rolling Context Window</h3>
+            <div class="mermaid-container">
+                <div class="mermaid">
+flowchart LR
+    subgraph Context ["Rolling Context (~10.5K tokens)"]
+        direction TB
+        A["Extracted Data<br/>~3,000 tokens"]
+        B["Document Summary<br/>~1,500 tokens"]
+        C["Recent Chunk 1<br/>~2,000 tokens"]
+        D["Recent Chunk 2<br/>~2,000 tokens"]
+        E["Agent Dependencies<br/>~2,000 tokens"]
+    end
+
+    F[New Chunk Generated] --> G[Summarize & Compress]
+    G --> H[Drop Oldest Chunk]
+    H --> I[Add New Chunk Summary]
+    I --> Context
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">🔄</span> Generation Flow</h2>
+            <p>Complete flow from user input to generated documents:</p>
+
+            <div class="mermaid-container">
+                <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant U as User
+    participant FE as Frontend
+    participant EF as Edge Function
+    participant FC as Firecrawl
+    participant GQ as Groq
+    participant CL as Claude
+    participant DB as PostgreSQL
+
+    U->>FE: Submit URL + API Keys
+    FE->>EF: Create Job
+    EF->>DB: Insert Job (pending)
+    EF->>FC: Scrape URL
+    FC-->>EF: Raw HTML Content
+    EF->>GQ: Extract Structured Data
+    GQ-->>EF: JSON (endpoints, auth, objects)
+    EF->>DB: Update Job (extracted_data)
+
+    loop For Each Agent (SA, PRD, TDD)
+        loop For Each Chunk (1-4)
+            EF->>DB: Create Chunk Record
+            EF->>CL: Generate Sections
+            CL-->>EF: Markdown Content
+            EF->>EF: Validate (score >= 80?)
+            EF->>DB: Save Chunk + Checkpoint
+            EF->>DB: Update Progress
+            DB-->>FE: Realtime Update
+            FE-->>U: Show Progress
+        end
+    end
+
+    EF->>CL: Run Verification
+    CL-->>EF: Quality Score
+    EF->>DB: Complete Job
+    DB-->>FE: Final Update
+    FE-->>U: Show Documents
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">🗃️</span> Database Schema</h2>
+            <p>
+                Six PostgreSQL tables manage jobs, progress, caching, and chunked generation.
+            </p>
+
+            <h3>Entity Relationship Diagram</h3>
+            <div class="mermaid-container">
+                <div class="mermaid">
+erDiagram
+    jobs ||--o{ job_progress : "has"
+    jobs ||--o{ generation_chunks : "has"
+    jobs ||--|| job_checkpoints : "has"
+    jobs ||--o{ verification_issues : "has"
+    generation_chunks ||--o{ job_checkpoints : "references"
+
+    jobs {
+        uuid id PK
+        text status
+        text target_url
+        text[] document_types
+        jsonb extracted_data
+        text generation_mode
+        int total_chunks
+        int completed_chunks
+        int quality_score
+    }
+
+    job_progress {
+        uuid id PK
+        uuid job_id FK
+        text agent_type
+        text section_id
+        text status
+        text content
+        int chunk_index
+    }
+
+    generation_chunks {
+        uuid id PK
+        uuid job_id FK
+        text agent_type
+        int chunk_index
+        jsonb sections_content
+        int validation_score
+        int attempt_count
+    }
+
+    job_checkpoints {
+        uuid id PK
+        uuid job_id FK
+        text current_agent
+        int current_chunk_index
+        jsonb rolling_context
+        bool can_resume
+    }
+                </div>
+            </div>
+
+            <h3>Table Details</h3>
+            <div class="db-schema">
+                <div class="db-table">
+                    <div class="db-table-header">jobs</div>
+                    <div class="db-table-body">
+                        <div class="db-field"><span>id</span><span class="db-field-type">UUID PK</span></div>
+                        <div class="db-field"><span>status</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>target_url</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>document_types</span><span class="db-field-type">TEXT[]</span></div>
+                        <div class="db-field"><span>generation_mode</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>total_chunks</span><span class="db-field-type">INT</span></div>
+                        <div class="db-field"><span>completed_chunks</span><span class="db-field-type">INT</span></div>
+                        <div class="db-field"><span>quality_score</span><span class="db-field-type">INT</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table">
+                    <div class="db-table-header">job_progress</div>
+                    <div class="db-table-body">
+                        <div class="db-field"><span>id</span><span class="db-field-type">UUID PK</span></div>
+                        <div class="db-field"><span>job_id</span><span class="db-field-type">UUID FK</span></div>
+                        <div class="db-field"><span>agent_type</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>section_id</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>status</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>content</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>chunk_index</span><span class="db-field-type">INT</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table">
+                    <div class="db-table-header new">generation_chunks</div>
+                    <div class="db-table-body">
+                        <div class="db-field"><span>id</span><span class="db-field-type">UUID PK</span></div>
+                        <div class="db-field"><span>job_id</span><span class="db-field-type">UUID FK</span></div>
+                        <div class="db-field"><span>agent_type</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>chunk_index</span><span class="db-field-type">INT</span></div>
+                        <div class="db-field"><span>sections_content</span><span class="db-field-type">JSONB</span></div>
+                        <div class="db-field"><span>validation_score</span><span class="db-field-type">INT</span></div>
+                        <div class="db-field"><span>attempt_count</span><span class="db-field-type">INT</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table">
+                    <div class="db-table-header new">job_checkpoints</div>
+                    <div class="db-table-body">
+                        <div class="db-field"><span>id</span><span class="db-field-type">UUID PK</span></div>
+                        <div class="db-field"><span>job_id</span><span class="db-field-type">UUID FK</span></div>
+                        <div class="db-field"><span>current_agent</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>current_chunk_index</span><span class="db-field-type">INT</span></div>
+                        <div class="db-field"><span>rolling_context</span><span class="db-field-type">JSONB</span></div>
+                        <div class="db-field"><span>can_resume</span><span class="db-field-type">BOOL</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table">
+                    <div class="db-table-header">cached_extractions</div>
+                    <div class="db-table-body">
+                        <div class="db-field"><span>id</span><span class="db-field-type">UUID PK</span></div>
+                        <div class="db-field"><span>url_hash</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>structured_data</span><span class="db-field-type">JSONB</span></div>
+                        <div class="db-field"><span>expires_at</span><span class="db-field-type">TIMESTAMPTZ</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table">
+                    <div class="db-table-header">verification_issues</div>
+                    <div class="db-table-body">
+                        <div class="db-field"><span>id</span><span class="db-field-type">UUID PK</span></div>
+                        <div class="db-field"><span>job_id</span><span class="db-field-type">UUID FK</span></div>
+                        <div class="db-field"><span>issue_type</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>severity</span><span class="db-field-type">TEXT</span></div>
+                        <div class="db-field"><span>message</span><span class="db-field-type">TEXT</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">📁</span> Project Structure</h2>
+
+            <div class="code-block">
+                <pre><code>url-doc-generator/
+├── apps/
+│   └── web/                          <span class="code-comment"># Next.js frontend</span>
+│       ├── app/                      <span class="code-comment"># App router pages</span>
+│       ├── components/               <span class="code-comment"># React components</span>
+│       ├── lib/                      <span class="code-comment"># Utilities & Supabase client</span>
+│       └── vercel.json               <span class="code-comment"># Vercel deployment config</span>
+│
+├── supabase/
+│   ├── migrations/                   <span class="code-comment"># 8 database migrations</span>
+│   │   ├── 001_create_jobs_table.sql
+│   │   ├── 002_create_job_progress_table.sql
+│   │   ├── 003_create_cached_extractions.sql
+│   │   ├── 004_create_rls_policies.sql
+│   │   ├── 005_add_verification_fields.sql
+│   │   ├── 006_create_generation_chunks.sql    <span class="code-comment"># NEW</span>
+│   │   ├── 007_create_job_checkpoints.sql      <span class="code-comment"># NEW</span>
+│   │   └── 008_update_jobs_for_chunked.sql     <span class="code-comment"># NEW</span>
+│   │
+│   └── functions/
+│       ├── _shared/                  <span class="code-comment"># Shared utilities</span>
+│       │   ├── cors.ts
+│       │   ├── error-handler.ts
+│       │   └── supabase-client.ts
+│       │
+│       └── generate-document/        <span class="code-comment"># Main edge function (54 files)</span>
+│           ├── index.ts              <span class="code-comment"># Entry point</span>
+│           ├── orchestrator.ts       <span class="code-comment"># Agent coordinator</span>
+│           ├── types/                <span class="code-comment"># Type definitions</span>
+│           ├── services/             <span class="code-comment"># 9 service modules</span>
+│           ├── agents/               <span class="code-comment"># 6 agent modules</span>
+│           └── prompts/              <span class="code-comment"># 34 prompt templates</span>
+│
+└── docs/
+    └── architecture-overview.html    <span class="code-comment"># This document</span></code></pre>
+            </div>
+
+            <h3>Services Architecture</h3>
+            <div class="mermaid-container">
+                <div class="mermaid">
+classDiagram
+    class Orchestrator {
+        +runJob()
+        +resumeJob()
+        -createAgent()
+        -processAgent()
+    }
+
+    class ChunkService {
+        +initializeChunks()
+        +getNextChunk()
+        +completeChunk()
+        +failChunk()
+    }
+
+    class CheckpointService {
+        +saveCheckpoint()
+        +loadCheckpoint()
+        +recordFailure()
+        +canResume()
+    }
+
+    class ContextService {
+        +initializeContext()
+        +addCompletedChunk()
+        +buildPromptContext()
+        +generateAgentSummary()
+    }
+
+    class ProgressService {
+        +initializeProgress()
+        +startSection()
+        +completeSection()
+        +bulkCompleteSections()
+    }
+
+    class LLMService {
+        +generateSection()
+        +extractData()
+        -callClaude()
+        -callGroq()
+    }
+
+    Orchestrator --> ChunkService
+    Orchestrator --> CheckpointService
+    Orchestrator --> ContextService
+    Orchestrator --> ProgressService
+    Orchestrator --> LLMService
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">🛠️</span> Technology Stack</h2>
+
+            <div class="mermaid-container">
+                <div class="mermaid">
+mindmap
+    root((URL Doc<br/>Generator))
+        Frontend
+            Next.js 14
+            React
+            Tailwind CSS
+            TypeScript
+        Backend
+            Supabase Edge
+            Deno Runtime
+            PostgreSQL
+        AI Services
+            Claude API
+            Groq API
+            Firecrawl
+        Deployment
+            Vercel
+            Supabase Cloud
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Technology</th>
+                            <th>Purpose</th>
+                            <th>Why Chosen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Next.js 14</strong></td>
+                            <td>Frontend Framework</td>
+                            <td>App Router, Server Components, excellent DX</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Supabase</strong></td>
+                            <td>Backend Platform</td>
+                            <td>PostgreSQL + Edge Functions + Realtime in one</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Deno</strong></td>
+                            <td>Edge Runtime</td>
+                            <td>TypeScript native, secure, fast cold starts</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Claude API</strong></td>
+                            <td>Document Generation</td>
+                            <td>Best quality for long-form technical content</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Groq API</strong></td>
+                            <td>Content Extraction</td>
+                            <td>Extremely fast inference for structured extraction</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Firecrawl</strong></td>
+                            <td>Web Scraping</td>
+                            <td>Handles JS-rendered pages, returns clean markdown</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Vercel</strong></td>
+                            <td>Frontend Hosting</td>
+                            <td>Optimized for Next.js, global CDN</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">✅</span> Implementation Timeline</h2>
+
+            <div class="mermaid-container">
+                <div class="mermaid">
+gantt
+    title Implementation Phases
+    dateFormat  YYYY-MM-DD
+
+    section Analysis
+    Architecture Review     :done, a1, 2026-01-06, 1d
+    Problem Identification  :done, a2, after a1, 1d
+
+    section Design
+    Chunked Generation Design :done, d1, after a2, 1d
+    Rolling Context Design    :done, d2, after d1, 1d
+
+    section Implementation
+    Database Migrations     :done, i1, after d2, 1d
+    Service Implementation  :done, i2, after i1, 1d
+    Orchestrator & Agents   :done, i3, after i2, 1d
+
+    section Deployment
+    Supabase Deployment    :done, dep1, after i3, 1d
+    Vercel Deployment      :active, dep2, after dep1, 1d
+                </div>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot completed">✓</div>
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Phase 1</div>
+                        <h4>Architecture Review</h4>
+                        <p>Identified scalability issues: timeout risks (280-600s), context overflow, no incremental saves, limited failure recovery.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot completed">✓</div>
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Phase 2</div>
+                        <h4>Chunked Generation Design</h4>
+                        <p>Created plan for 12 chunks with rolling context (~10K tokens), checkpoint/resume support, and inline validation.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot completed">✓</div>
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Phase 3</div>
+                        <h4>Database Migrations</h4>
+                        <p>Implemented 3 new migrations: generation_chunks, job_checkpoints, and updates to jobs/job_progress tables.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot completed">✓</div>
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Phase 4</div>
+                        <h4>Service Implementation</h4>
+                        <p>Built ChunkService, CheckpointService, ContextService, JavaGeneratorService. Updated ProgressService for chunks.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot completed">✓</div>
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Phase 5</div>
+                        <h4>Orchestrator & Agents</h4>
+                        <p>Created Orchestrator for agent coordination with chunked generation, ChunkedAgent base class with inline validation.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot completed">✓</div>
+                    <div class="timeline-content">
+                        <div class="timeline-phase">Phase 6</div>
+                        <h4>Production Deployment</h4>
+                        <p>Applied all 8 database migrations. Deployed 54-file edge function to Supabase. System is now live.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">🚀</span> Deployment Status</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Database</strong></td>
+                            <td>✅ Deployed</td>
+                            <td>8 migrations applied, 6 tables created</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Edge Function</strong></td>
+                            <td>✅ Deployed</td>
+                            <td>54 files uploaded to generate-document</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Frontend</strong></td>
+                            <td>⏳ Pending</td>
+                            <td>Run <code>vercel login</code> then <code>vercel --prod</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Environment Variables</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Location</th>
+                            <th>Value/Source</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>NEXT_PUBLIC_SUPABASE_URL</code></td>
+                            <td>Vercel</td>
+                            <td>https://semfqgcxftwpiemgdleg.supabase.co</td>
+                        </tr>
+                        <tr>
+                            <td><code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></td>
+                            <td>Vercel</td>
+                            <td>From Supabase Dashboard → API</td>
+                        </tr>
+                        <tr>
+                            <td><code>SUPABASE_URL</code></td>
+                            <td>Edge Function</td>
+                            <td>Auto-injected by Supabase</td>
+                        </tr>
+                        <tr>
+                            <td><code>SUPABASE_SERVICE_ROLE_KEY</code></td>
+                            <td>Edge Function</td>
+                            <td>Auto-injected by Supabase</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2><span class="icon">📋</span> Next Steps</h2>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">1</div>
+                    <h4>Complete Vercel Deployment</h4>
+                    <p>Run <code>vercel login</code> and <code>vercel --prod</code> to deploy the frontend to production.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">2</div>
+                    <h4>End-to-End Testing</h4>
+                    <p>Test with a real API documentation URL to verify chunk generation and progress tracking work correctly.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">3</div>
+                    <h4>Monitor Performance</h4>
+                    <p>Use Supabase Dashboard to monitor edge function logs. Optimize chunk sizes based on real-world performance.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">4</div>
+                    <h4>Add Error Monitoring</h4>
+                    <p>Consider adding Sentry or similar service for production error tracking and alerting.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p><strong>URL Document Generator</strong> — Architecture Documentation</p>
+            <p>Generated: January 6, 2026 | CloudSUFI DTS Platform</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.47.12",
+    "@anthropic-ai/sdk": "npm:@anthropic-ai/sdk@0.32.1",
+    "cheerio": "npm:cheerio@1.0.0"
+  },
+  "compilerOptions": {
+    "strict": true
+  }
+}

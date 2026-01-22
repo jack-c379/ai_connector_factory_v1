@@ -1,0 +1,23 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#4F46E5', 'primaryTextColor': '#fff', 'primaryBorderColor': '#3730A3', 'lineColor': '#6366F1', 'secondaryColor': '#E0E7FF', 'tertiaryColor': '#F1F5F9'}}}%%
+flowchart TB
+    subgraph Home["Home Page"]
+        GF[GenerationForm]
+    end
+
+    subgraph Job["Job Page"]
+        JO[useJobOrchestration]
+        JP[JobProgress]
+        DP[DocumentPreview]
+    end
+
+    subgraph API["API Routes"]
+        CR["POST /api/jobs"]
+        OR["POST /api/jobs/.../orchestrate"]
+    end
+
+    GF -->|Submit| CR
+    CR -->|jobId| Job
+    JO -->|Loop| OR
+    OR -->|Result| JO
+    JO --> JP
+    JO --> DP
